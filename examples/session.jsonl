@@ -1,0 +1,3 @@
+{"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18", "capabilities": {"tools": {"listChanged": false}}, "serverInfo": {"name": "weather-mcp", "version": "0.1.0"}, "instructions": "Weather tools for your agent."}}
+{"jsonrpc": "2.0", "id": 2, "result": {"content": [{"type": "text", "text": "{\n  \"root\": \"C:\\\\tmp\\\\forge_demo2\\\\weather-mcp\",\n  \"files\": [\n    \"pyproject.toml\"\n  ],\n  \"truncated\": false\n}"}], "isError": false, "structuredContent": {"root": "C:\\tmp\\forge_demo2\\weather-mcp", "files": ["pyproject.toml"], "truncated": false}}}
+{"jsonrpc": "2.0", "id": 3, "error": {"code": -32602, "message": "Invalid arguments for read_text: $.path: is required"}}

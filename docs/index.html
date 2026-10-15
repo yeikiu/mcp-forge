@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mcp-forge — production MCP servers in Python</title>
+<meta name="description" content="Zero-dependency Model Context Protocol servers in Python: runtime, project generator and a protocol doctor that tells you why your server does not show up in the client.">
+<style>
+  :root{
+    --bg:#0b111a; --panel:#111a26; --line:#1e2b3a;
+    --ink:#e0f4ff; --dim:#8fb3cc; --accent:#00e5ff;
+    --ok:#00c97a; --warn:#ffcc00; --bad:#ff4d4d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:16px/1.65 ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  h1{font-size:clamp(32px,6vw,52px);margin:0 0 10px;letter-spacing:.02em}
+  .tag{color:var(--dim);font-size:clamp(17px,2.6vw,21px);margin:0 0 26px;max-width:46ch}
+  .pills span{display:inline-block;border:1px solid var(--line);border-radius:999px;
+    padding:4px 12px;margin:0 8px 8px 0;font-size:13px;color:var(--dim)}
+  .btn{display:inline-block;background:var(--accent);color:#04121a;font-weight:700;
+    padding:12px 22px;border-radius:8px;text-decoration:none;margin:8px 10px 0 0}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  h2{margin:48px 0 14px;font-size:24px;letter-spacing:.08em;text-transform:uppercase}
+  h3{margin:28px 0 8px;font-size:18px}
+  p{color:var(--ink)} p.dim{color:var(--dim)}
+  ul{color:var(--dim)} li{margin:6px 0}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+      padding:16px;overflow:auto;font-size:13.5px;line-height:1.55}
+  code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin:14px 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .price{font-size:40px;font-weight:700;letter-spacing:.02em}
+  .price small{font-size:15px;color:var(--dim);font-weight:400}
+  .pass{color:var(--ok)} .fail{color:var(--bad)} .warn{color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:10px 0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:15px}
+  th{color:var(--dim);font-weight:600;text-transform:uppercase;font-size:12px;letter-spacing:.08em}
+  footer{margin:64px 0 40px;padding-top:20px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>mcp-forge</h1>
+  <p class="tag">Production-ready MCP servers in Python. Zero dependencies,
+     schema validation, timeouts, and a doctor that tells you why your server
+     does not show up in the client.</p>
+  <div class="pills">
+    <span>Python 3.10+</span><span>0 runtime dependencies</span>
+    <span>MIT core</span><span>29 tests on the core</span>
+  </div>
+  <a class="btn" href="https://github.com/yeikiu/mcp-forge">Get the free core</a>
+  <a class="btn ghost" href="#pro">See the Pro pack</a>
+</header>
+
+<h2>The week this saves you</h2>
+<p class="dim">Writing the first MCP tool takes ten minutes. Making it survive a
+real client takes a week, and it is always the same week:</p>
+<ul>
+  <li>a <code>print()</code> lands on stdout and the client silently refuses to start the server;</li>
+  <li>the model sends a string where you expected an integer and the process dies;</li>
+  <li>one slow HTTP call hangs the conversation because nothing has a timeout;</li>
+  <li>a tool raises, the server exits, the client shows “server disconnected”;</li>
+  <li>a tool name with a space in it makes the whole tool list vanish, with no error.</li>
+</ul>
+
+<h2>Sixty seconds</h2>
+<pre><code>pip install git+https://github.com/yeikiu/mcp-forge
+
+mcp-forge new weather-mcp -d "Weather tools for your agent."
+cd weather-mcp &amp;&amp; pip install -e ".[dev]"
+pytest -q                            <span class="pass"># 5 passed</span>
+mcp-forge doctor -- python server.py <span class="pass"># 14 passed, 0 failures</span></code></pre>
+
+<h3>And this is the whole API</h3>
+<pre><code>from mcp_forge import Server, ToolError
+
+app = Server("weather", "1.0.0")
+
+@app.tool(
+    description="Current temperature for a city.",
+    input_schema={"type": "object",
+                  "properties": {"city": {"type": "string", "minLength": 2}},
+                  "required": ["city"], "additionalProperties": False},
+    timeout=10,
+)
+def temperature(city: str) -&gt; str:
+    if city.lower() == "atlantis":
+        raise ToolError("that city is not on the map")
+    return f"{city}: 21 C"
+
+app.run()</code></pre>
+
+<h2>The doctor, on a typical hand-rolled server</h2>
+<pre><code>$ mcp-forge doctor -- python broken_server.py
+
+  [<span class="pass">PASS</span>] initialize          handshake answered
+  [<span class="fail">FAIL</span>] protocolVersion     '1.0' is not a published MCP revision
+  [<span class="fail">FAIL</span>] serverInfo          name and version are required
+  [<span class="warn">WARN</span>] capabilities.tools  no tools capability declared
+  [<span class="fail">FAIL</span>] tool names          invalid: ['do it!']
+  [<span class="fail">FAIL</span>] inputSchema         not an object schema: ['do it!']
+  [<span class="fail">FAIL</span>] unknown tool        accepted a tool that does not exist
+  [<span class="fail">FAIL</span>] stdout purity       non-JSON line(s) on stdout: 'Starting my cool MCP server...'
+
+  3 passed, 3 warnings, 7 failures</code></pre>
+<p class="dim">Works against any stdio MCP server — Python, Node, Go, a binary.
+Non-zero exit code, so it drops straight into CI.</p>
+
+<h2 id="pro">Pro pack</h2>
+<div class="card">
+  <div class="price">39 € <small>one developer · one-off</small></div>
+  <div class="price" style="font-size:24px">149 € <small>team of up to 10</small></div>
+  <p class="dim">Lifetime updates. 30-day refund, no questions.
+     Build and sell whatever you like with it, including client work;
+     just do not resell the pack itself.</p>
+  <a class="btn" href="https://github.com/yeikiu/mcp-forge/blob/main/PRO.md">What is inside</a>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>http-api template</h3>
+    <p class="dim">Wrap a REST API: retries with backoff and <code>Retry-After</code>,
+    token-bucket rate limiting, TTL cache with hit counters, secrets from the
+    environment, pagination, cross-host guard. 9 tests, offline.</p>
+  </div>
+  <div class="card">
+    <h3>sqlite template</h3>
+    <p class="dim">Read-only SQL a model can drive: <code>mode=ro</code>, one
+    statement per call, keyword allow/block lists, comment stripping, injected
+    <code>LIMIT</code>, row and payload caps. 22 tests.</p>
+  </div>
+  <div class="card">
+    <h3>scraper template</h3>
+    <p class="dim">robots.txt obeyed per host, throttling, page cache, host
+    allow-list, and stdlib HTML parsing to text, links and tables. 10 tests.</p>
+  </div>
+  <div class="card">
+    <h3>Conformance suite</h3>
+    <p class="dim">32 checks any MCP server must pass, in any language:
+    <code>MCP_COMMAND="node dist/index.js" pytest conformance -q</code>.</p>
+  </div>
+  <div class="card">
+    <h3>CI workflow</h3>
+    <p class="dim">Tests + doctor + conformance on Python 3.10–3.12 ×
+    Linux/Windows, on every push.</p>
+  </div>
+  <div class="card">
+    <h3>Hardening guide</h3>
+    <p class="dim">Twelve sections on what actually breaks in production, with
+    the fix written out, plus a pre-flight checklist.</p>
+  </div>
+</div>
+
+<h2>Free vs Pro</h2>
+<table>
+  <tr><th>&nbsp;</th><th>Free (MIT)</th><th>Pro</th></tr>
+  <tr><td>Runtime: validation, timeouts, errors as data</td><td>✔</td><td>✔</td></tr>
+  <tr><td><code>basic</code> template + generator</td><td>✔</td><td>✔</td></tr>
+  <tr><td><code>doctor</code> + <code>StdioClient</code></td><td>✔</td><td>✔</td></tr>
+  <tr><td>http-api · sqlite · scraper templates</td><td>—</td><td>✔</td></tr>
+  <tr><td>32-check conformance suite</td><td>—</td><td>✔</td></tr>
+  <tr><td>CI workflow and hardening guide</td><td>—</td><td>✔</td></tr>
+</table>
+
+<footer>
+  mcp-forge — free core under MIT. Pro pack under a commercial licence.
+  <a href="https://github.com/yeikiu/mcp-forge">Repository</a>
+</footer>
+
+</div>
+</body>
+</html>

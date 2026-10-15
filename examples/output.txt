@@ -1,0 +1,61 @@
+Real output captured on 2026-10-15 with Python 3.12.10. Nothing here is hand-written.
+
+$ mcp-forge templates
+basic
+
+Pro pack (extra templates, conformance suite, CI, hardening guide): https://github.com/yeikiu/mcp-forge#pro
+
+$ mcp-forge new weather-mcp -d "Weather tools for your agent."
+  created weather-mcp\.gitignore
+  created weather-mcp\pyproject.toml
+  created weather-mcp\README.md
+  created weather-mcp\server.py
+  created weather-mcp\tests\test_server.py
+
+5 files written. Next:
+  cd weather-mcp
+  pip install -e ".[dev]" && pytest -q
+
+$ cd weather-mcp && pytest -q
+.....                                                                    [100%]
+5 passed in 2.96s
+
+$ mcp-forge doctor -- python server.py        # the generated server
+mcp-forge doctor -> python server.py
+
+  [PASS] initialize          handshake answered
+  [PASS] protocolVersion     2025-06-18
+  [PASS] serverInfo          weather-mcp v0.1.0
+  [PASS] capabilities.tools  declared
+  [PASS] ping                answered
+  [PASS] tools/list          3 tool(s)
+  [PASS] tool names          all match [A-Za-z0-9_.-]{1,64}
+  [PASS] inputSchema         every tool declares an object schema
+  [PASS] descriptions        every tool is documented
+  [PASS] unknown method      returns -32601
+  [PASS] unknown tool        rejected cleanly
+  [PASS] malformed JSON      returns -32700
+  [PASS] survives traffic    still answering after bad input
+  [PASS] stdout purity       only JSON-RPC on stdout
+
+  14 passed, 0 warnings, 0 failures
+
+$ mcp-forge doctor -- python broken_server.py # a typical hand-rolled server
+mcp-forge doctor -> python broken_server.py
+
+  [PASS] initialize          handshake answered
+  [FAIL] protocolVersion     '1.0' is not a published MCP revision
+  [FAIL] serverInfo          name and version are required
+  [WARN] capabilities.tools  no tools capability declared; clients may hide your tools
+  [PASS] ping                answered
+  [PASS] tools/list          1 tool(s)
+  [FAIL] tool names          invalid: ['do it!']
+  [FAIL] inputSchema         not an object schema: ['do it!']
+  [WARN] descriptions        empty for: ['do it!']
+  [WARN] unknown method      expected -32601, got None
+  [FAIL] unknown tool        accepted a tool that does not exist
+  [FAIL] survives traffic    no response within 8.0s for raw line '{ this is not json }'. stdout noise: ['Starting my cool MCP server...']. last stderr: json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)
+  [FAIL] stdout purity       non-JSON line(s) on stdout, e.g. 'Starting my cool MCP server...'; logs must go to stderr
+
+  3 passed, 3 warnings, 7 failures
+(exit code 1: doctor fails the build when a check fails)
