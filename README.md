@@ -4,10 +4,11 @@
 A runtime, a project generator, and a protocol doctor that tells you why your
 server does not show up in Claude Desktop.
 
+[![PyPI](https://img.shields.io/pypi/v/mcp-forge-py?label=pypi%20%7C%20mcp-forge-py)](https://pypi.org/project/mcp-forge-py/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![tests](https://github.com/yeikiu/mcp-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/yeikiu/mcp-forge/actions/workflows/ci.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/runtime%20dependencies-0-success)
-![license](https://img.shields.io/badge/license-MIT-green)
 
 ---
 
@@ -27,20 +28,35 @@ mcp-forge is the hardened plumbing for exactly that week.
 ## Install
 
 ```bash
+pip install mcp-forge-py
+```
+
+The package installs the `mcp-forge` CLI, the `mcp_forge` runtime and nothing
+else: the runtime imports only the Python standard library. (On PyPI the
+distribution is called `mcp-forge-py` because an unrelated project already
+held the `mcp-forge` name.)
+
+No wheels to audit and nothing pulled in behind it. Not on PyPI yet? Install
+the same wheel straight from the [v1.0.0 release](https://github.com/yeikiu/mcp-forge/releases/tag/v1.0.0):
+
+```bash
+pip install https://github.com/yeikiu/mcp-forge/releases/download/v1.0.0/mcp_forge_py-1.0.0-py3-none-any.whl
+# or track main:
 pip install git+https://github.com/yeikiu/mcp-forge
 ```
 
-No wheels to audit and nothing pulled in behind it: the runtime imports only
-the Python standard library.
-
-## 60 seconds to a working server
+## Quickstart (60 seconds, copy-paste)
 
 ```bash
+python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install mcp-forge-py
 mcp-forge new weather-mcp -d "Weather tools for your agent."
 cd weather-mcp
 pip install -e ".[dev]"
-pytest -q                               # 5 passed
-mcp-forge doctor -- python server.py    # 14 passed, 0 failures
+pytest -q                                            # 5 passed
+mcp-forge doctor -- python server.py                 # 14 passed, 0 failures
+# then point any MCP client at it:
+# { "mcpServers": { "weather": { "command": "python", "args": ["/abs/path/weather-mcp/server.py"] } } }
 ```
 
 Or write it yourself — this is the whole API:
@@ -75,6 +91,21 @@ Point any MCP client at it:
 { "mcpServers": { "weather": { "command": "python", "args": ["/abs/path/server.py"] } } }
 ```
 
+## Why mcp-forge
+
+Everything below is behaviour a real client will eventually force on you. The
+question is whether you write it the hard way, on a Friday, during an outage:
+
+| | Doing it by hand | With mcp-forge |
+| --- | --- | --- |
+| The model sends `"city": 42` | your function crashes mid-conversation | rejected before your code runs: `-32602 $.city: expected string, got int` |
+| One tool hangs on a slow API | the whole chat freezes forever | 30s default timeout, per-tool override, error returned |
+| A tool raises an exception | server dies, client shows "server disconnected" | `isError` result the model reads and recovers from; server stays up |
+| You add a debug `print()` | client silently refuses to start the server | `log()` goes to stderr; stdout stays pure JSON-RPC |
+| Client won't load your server | re-read the docs and guess | `mcp-forge doctor` names the failing check — on servers you did not write |
+| Starting a new project | copy-paste from a tutorial | `mcp-forge new` scaffolds server, tests and README |
+| Supply chain | SDK plus a transitive dependency tree to audit | zero dependencies, ~1k lines you can read in one sitting |
+
 ## What the runtime does for you
 
 | | |
@@ -90,7 +121,8 @@ Point any MCP client at it:
 ## The doctor
 
 `mcp-forge doctor` works against **any** stdio MCP server, not just generated
-ones — Python, Node, Go, a binary, whatever you can launch:
+ones — Python, Node, Go, a binary, whatever you can launch. Here is its real
+output against a deliberately broken server:
 
 ```
 $ mcp-forge doctor -- python broken_server.py
@@ -130,25 +162,6 @@ with StdioClient([sys.executable, "server.py"]) as client:
     assert result["isError"] is False
 ```
 
-## Pro
-
-The free core above is MIT and stays MIT. The **Pro pack** is the part that
-saves the other four days:
-
-| Pro pack | |
-| --- | --- |
-| `http-api` template | Wrap any REST API as tools: retries with backoff, response caching, rate limiting, secrets from env, pagination helper. |
-| `sqlite` template | Read-only SQL tool with statement allow-listing, row/size caps and schema introspection, so the model can query without dropping your tables. |
-| `scraper` template | Polite HTML scraping tools: throttling, user-agent policy, cache, and extraction helpers. |
-| Conformance suite | 32 pytest checks any MCP server must pass (handshake, schemas, error codes, pipelined requests, large payloads, clean shutdown). Language-agnostic: drop it on a server you did not write. |
-| CI workflow | GitHub Actions matrix (3.10-3.12, Linux + Windows) running tests, doctor and conformance on every push. |
-| Hardening guide | Twelve sections on stdout discipline, sandboxing paths, secret handling, timeout layering, result caps, and what clients actually do with your errors. |
-| Updates | New templates and protocol revisions, for life. |
-
-**39 EUR one-off** (solo dev) · **149 EUR** (team, up to 10 devs).
-Buy: *checkout link goes here once the Polar store is live* — see
-[`PRO.md`](PRO.md) for the full contents and the licence.
-
 ## FAQ
 
 **Why not the official SDK?** Use it if you want the full protocol surface
@@ -165,5 +178,13 @@ rejecting it. The list is in `src/mcp_forge/validate.py`.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). The Pro pack is sold under a separate commercial
-licence.
+MIT — see [LICENSE](LICENSE).
+
+## Pro pack
+
+The free core above is MIT and stays MIT. The **[Pro pack](PRO.md)** is the
+part that saves the other four days: `http-api`, `sqlite` and `scraper`
+templates (retries, caching, rate limits, allow-listed SQL), a 32-check
+conformance suite that works on servers you did not write, a CI workflow
+matrix and a hardening guide — **39 EUR** one-off (solo dev), **149 EUR**
+(team, up to 10 devs), 30-day refund. Full contents: [`PRO.md`](PRO.md).

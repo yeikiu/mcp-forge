@@ -1,20 +1,37 @@
 [project]
-name = "mcp-forge"
-version = "0.1.0"
+name = "mcp-forge-py"
+version = "1.0.0"
 description = "Zero-dependency Model Context Protocol servers in Python: runtime, project generator and protocol doctor."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Yeikiu" }]
-keywords = ["mcp", "model-context-protocol", "llm", "agents", "claude", "tools"]
+keywords = [
+  "mcp",
+  "model-context-protocol",
+  "llm",
+  "llm-tools",
+  "agents",
+  "claude",
+  "tools",
+  "doctor",
+  "json-rpc",
+  "stdio",
+]
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Software Development :: Libraries :: Application Frameworks",
+  "Topic :: Software Development :: Testing",
+  "Topic :: System :: Distributed Computing",
 ]
 dependencies = []
 
@@ -23,7 +40,9 @@ dev = ["pytest>=7"]
 
 [project.urls]
 Homepage = "https://github.com/yeikiu/mcp-forge"
+Repository = "https://github.com/yeikiu/mcp-forge"
 Issues = "https://github.com/yeikiu/mcp-forge/issues"
+Changelog = "https://github.com/yeikiu/mcp-forge/releases"
 
 [project.scripts]
 mcp-forge = "mcp_forge.cli:main"
@@ -36,7 +55,7 @@ build-backend = "hatchling.build"
 packages = ["src/mcp_forge"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "tests", "README.md", "LICENSE"]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "PRO.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
