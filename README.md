@@ -10,6 +10,8 @@ server does not show up in Claude Desktop.
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![deps](https://img.shields.io/badge/runtime%20dependencies-0-success)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-yeikiu-mcp-forge-65bf4fc2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-yeikiu-mcp-forge-65bf4fc2)
+
 ---
 
 ## The problem
